@@ -6,6 +6,12 @@ export class HTMLInputElement extends HTMLElement implements globalThis.HTMLInpu
     get autofocus(): any;
     set disabled(value: any);
     get disabled(): any;
+    set checked(value: any);
+    get checked(): any;
+    set defaultChecked(value: any);
+    get defaultChecked(): any;
+    set indeterminate(value: boolean);
+    get indeterminate(): boolean;
     set name(value: any);
     get name(): any;
     set placeholder(value: any);

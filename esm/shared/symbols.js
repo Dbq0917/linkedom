@@ -34,6 +34,9 @@ export const IMAGE = Symbol('image');
 // used to define Document mime type
 export const MIME = Symbol('mime');
 
+// used by the HTML parser to store the document mode
+export const MODE = Symbol('mode');
+
 // used in Document to attach once MutationObserver
 export const MUTATION_OBSERVER = Symbol('MutationObserver');
 

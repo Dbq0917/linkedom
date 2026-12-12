@@ -1,5 +1,5 @@
 'use strict';
-const {ELEMENT_NODE} = require('./constants.js');
+const {ELEMENT_NODE, SVG_NAMESPACE} = require('./constants.js');
 const {END, MIME, NEXT, PREV} = require('./symbols.js');
 
 const $String = String;
@@ -53,10 +53,17 @@ exports.setAdjacent = setAdjacent;
  * @param {string} html
  * @return {import("../interface/document-fragment.js").DocumentFragment}
  */
-const htmlToFragment = (ownerDocument, html) => {
+const htmlToFragment = (ownerDocument, html, context = null) => {
   const fragment = ownerDocument.createDocumentFragment();
 
-  const elem = ownerDocument.createElement('');
+  let elem;
+  if (context && context.nodeType === ELEMENT_NODE) {
+    elem = context.namespaceURI === SVG_NAMESPACE ?
+      ownerDocument.createElementNS(SVG_NAMESPACE, context.localName) :
+      ownerDocument.createElement(context.localName);
+  }
+  else
+    elem = ownerDocument.createElement(ownerDocument[MIME].ignoreCase ? 'body' : '');
   elem.innerHTML = html;
   const { firstChild, lastChild } = elem;
 

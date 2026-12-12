@@ -13,7 +13,7 @@ const {Document, DOMParser, window, setTimeout} = parseHTML(`
 
 const clone = window.document.cloneNode(true);
 assert(clone.isConnected, true, 'document always connected');
-assert(JSON.stringify(clone), '[9,10,"html",1,"html",1,"head",1,"title",3,"hello",-4]');
+assert(JSON.stringify(clone), '[9,10,"html",1,"html",1,"head",1,"title",3,"hello",-2,1,"body",-3]');
 assert(clone.doctype.nodeType, 10);
 assert(clone.isEqualNode(clone), true, 'isEqualNode');
 assert(clone.isEqualNode(window.document), true, 'isEqualNode');
@@ -45,7 +45,7 @@ document.title = 'I';
 assert(document.title + document.title + document.title, 'III', 'side-effects detected when inspecting the title');
 
 document.title = '&';
-assert(document.toString(), '<!DOCTYPE html><html><head><title>&</title></head><body></body></html>');
+assert(document.toString(), '<!DOCTYPE html><html><head><title>&amp;</title></head><body></body></html>');
 
 assert(document.all.length, 4);
 assert(document.all[0], document.querySelector('html'));

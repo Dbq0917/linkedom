@@ -10,6 +10,7 @@ export const EVENT_TARGET: unique symbol;
 export const GLOBALS: unique symbol;
 export const IMAGE: unique symbol;
 export const MIME: unique symbol;
+export const MODE: unique symbol;
 export const MUTATION_OBSERVER: unique symbol;
 export const NEXT: unique symbol;
 export const OWNER_ELEMENT: unique symbol;

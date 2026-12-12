@@ -1,6 +1,7 @@
 import {ELEMENT_NODE, DOCUMENT_FRAGMENT_NODE} from '../shared/constants.js';
 import {CUSTOM_ELEMENTS} from '../shared/symbols.js';
-import {parseFromString} from '../shared/parse-from-string.js';
+import {parseFromString, parseFragmentFromString} from '../shared/parse-from-string.js';
+import {serializeHTML} from '../shared/html-serializer.js';
 import {ignoreCase} from '../shared/utils.js';
 
 
@@ -8,13 +9,20 @@ import {ignoreCase} from '../shared/utils.js';
  * @param {Node} node
  * @returns {String}
  */
-export const getInnerHtml = node => node.childNodes.join('');
+export const getInnerHtml = node => ignoreCase(node) ?
+  serializeHTML(node) :
+  node.childNodes.join('');
 
 /**
  * @param {Node} node
  * @param {String} html
  */
 export const setInnerHtml = (node, html) => {
+  if (ignoreCase(node)) {
+    const fragment = parseFragmentFromString(node, html);
+    node.replaceChildren(...fragment.childNodes);
+    return;
+  }
   const {ownerDocument} = node;
   const {constructor} = ownerDocument;
   const document = new constructor;

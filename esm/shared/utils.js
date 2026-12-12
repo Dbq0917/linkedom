@@ -1,4 +1,4 @@
-import {ELEMENT_NODE} from './constants.js';
+import {ELEMENT_NODE, SVG_NAMESPACE} from './constants.js';
 import {END, MIME, NEXT, PREV} from './symbols.js';
 
 const $String = String;
@@ -44,10 +44,17 @@ export const setAdjacent = (prev, next) => {
  * @param {string} html
  * @return {import("../interface/document-fragment.js").DocumentFragment}
  */
-export const htmlToFragment = (ownerDocument, html) => {
+export const htmlToFragment = (ownerDocument, html, context = null) => {
   const fragment = ownerDocument.createDocumentFragment();
 
-  const elem = ownerDocument.createElement('');
+  let elem;
+  if (context && context.nodeType === ELEMENT_NODE) {
+    elem = context.namespaceURI === SVG_NAMESPACE ?
+      ownerDocument.createElementNS(SVG_NAMESPACE, context.localName) :
+      ownerDocument.createElement(context.localName);
+  }
+  else
+    elem = ownerDocument.createElement(ownerDocument[MIME].ignoreCase ? 'body' : '');
   elem.innerHTML = html;
   const { firstChild, lastChild } = elem;
 

@@ -1,6 +1,8 @@
 import {TEXT_NODE} from '../shared/constants.js';
 import {VALUE} from '../shared/symbols.js';
 import {escape} from '../shared/text-escaper.js';
+import {serializeHTMLOuter} from '../shared/html-serializer.js';
+import {ignoreCase} from '../shared/utils.js';
 
 import {CharacterData} from './character-data.js';
 
@@ -38,5 +40,9 @@ export class Text extends CharacterData {
     return new Text(ownerDocument, data);
   }
 
-  toString() { return escape(this[VALUE]); }
+  toString() {
+    return ignoreCase(this) ?
+      serializeHTMLOuter(this) :
+      escape(this[VALUE]);
+  }
 }

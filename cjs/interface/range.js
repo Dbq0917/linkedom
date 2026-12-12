@@ -100,9 +100,11 @@ class Range {
 
   createContextualFragment(html) {
     const { commonAncestorContainer: doc } = this;
-    const isSVG = 'ownerSVGElement' in doc;
-    const document = isSVG ? doc.ownerDocument : doc;
-    let content = htmlToFragment(document, html);
+    const isSVG = !!doc && 'ownerSVGElement' in doc;
+    const document = (doc && doc.ownerDocument) || doc;
+    let content = htmlToFragment(document, html, isSVG ? doc : (
+      doc && doc.nodeType === 1 ? doc : null
+    ));
     if (isSVG) {
       const childNodes = [...content.childNodes];
       content = document.createDocumentFragment();

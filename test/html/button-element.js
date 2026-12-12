@@ -7,7 +7,7 @@ const {document} = parseHTML('<button>click me</button>');
 const {lastElementChild: button} = document;
 
 button.disabled = true;
-assert(button.toString(), '<button disabled>click me</button>');
+assert(button.toString(), '<button disabled="">click me</button>');
 assert(button.disabled, true);
 assert(JSON.stringify(button), '[1,"button",2,"disabled",3,"click me",-1]');
 

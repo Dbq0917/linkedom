@@ -23,8 +23,8 @@ const parser = new DOMParser();
 const htmlDoc = parser.parseFromString(`<div><span content-desc="text3&amp;more"/></div>`, 'text/html').documentElement;
 
 assert(htmlDoc.firstChild.getAttribute('content-desc'), 'text3&more');
-assert(htmlDoc.firstChild.outerHTML, '<span content-desc="text3&more"></span>');
-assert(htmlDoc.innerHTML, '<span content-desc="text3&more"></span>');
+assert(htmlDoc.firstChild.outerHTML, '<span content-desc="text3&amp;more"></span>');
+assert(htmlDoc.innerHTML, '<span content-desc="text3&amp;more"></span>');
 
 htmlDoc.firstChild.setAttribute('content-desc', ''); // attribute is not in emptyAttributes set is empty
 assert(htmlDoc.firstChild.getAttribute('content-desc'), '');
@@ -55,8 +55,8 @@ assert(htmlNode.toString(), '<div>beforebegin<p>afterbegin!beforeend<i>1</i><i>2
 const htmlDocWithEmptyAttrFromSet = parser.parseFromString(`<div><span style=""/></div>`, 'text/html').documentElement; // attribute is in emptyAttributes set is empty
 
 assert(htmlDocWithEmptyAttrFromSet.firstChild.getAttribute('style'), '');
-assert(htmlDocWithEmptyAttrFromSet.firstChild.outerHTML, '<span></span>');
-assert(htmlDocWithEmptyAttrFromSet.innerHTML, '<span></span>');
+assert(htmlDocWithEmptyAttrFromSet.firstChild.outerHTML, '<span style=""></span>');
+assert(htmlDocWithEmptyAttrFromSet.innerHTML, '<span style=""></span>');
 
 const xmlDoc = parser.parseFromString(`<hierarchy><android.view.View content-desc="text3&amp;more"/></hierarchy>`, 'text/xml').documentElement;
 

@@ -9,10 +9,10 @@ assert(document.documentElement.lastChild.wholeText, '<hello>', 'wholeText');
 assert(document.documentElement.innerText, '<hello>', 'textContent read');
 
 document.documentElement.innerHTML = '<div></div><input><p />';
-assert(document.toString(), '<!DOCTYPE html><html id="html" class="live"><div></div><input><p></p></html>', 'innerHTML + sanitizer');
+assert(document.toString(), '<!DOCTYPE html><html id="html" class="live"><head></head><body><div></div><input><p></p></body></html>', 'innerHTML + sanitizer');
 
 document.documentElement.setAttribute('lang', 'en');
-assert(document.documentElement.cloneNode(true).outerHTML, '<html lang="en" id="html" class="live"><div></div><input><p></p></html>', 'cloneNode(true).outerHTML');
+assert(document.documentElement.cloneNode(true).outerHTML, '<html lang="en" id="html" class="live"><head></head><body><div></div><input><p></p></body></html>', 'cloneNode(true).outerHTML');
 assert(document.documentElement.cloneNode().outerHTML, '<html lang="en" id="html" class="live"></html>', 'cloneNode().outerHTML');
 
 document.documentElement.append('a', 'b');
@@ -28,12 +28,12 @@ assert(node.previousElementSibling, null, 'previousElementSibling');
 
 node.before('before');
 node.after('after');
-assert(document.toString(), '<!DOCTYPE html><html lang="en" id="html" class="live">before<div></div>after<input><p></p>ab</html>', '.before() and after()');
+assert(document.toString(), '<!DOCTYPE html><html lang="en" id="html" class="live"><head></head><body>before<div></div>after<input><p></p></body>ab</html>', '.before() and after()');
 
 let amp = document.createTextNode('&');
 node.replaceWith(amp);
 assert(amp.wholeText, 'before&after');
-assert(document.toString(), '<!DOCTYPE html><html lang="en" id="html" class="live">before&amp;after<input><p></p>ab</html>', '.before() and after()');
+assert(document.toString(), '<!DOCTYPE html><html lang="en" id="html" class="live"><head></head><body>before&amp;after<input><p></p></body>ab</html>', '.before() and after()');
 
 let div = document.createElement('div');
 let rect = div.getBoundingClientRect();
@@ -154,7 +154,7 @@ node.innerHTML = '<div data-amend>Foo</div>';
 assert(node.innerHTML, '<div data-amend="">Foo</div>');
 assert(Object.keys(node.firstElementChild.dataset).join(''), 'amend', 'dataset initialized');
 node.innerHTML = '<video src="" controls>';
-assert(node.innerHTML, '<video src="" controls></video>');
+assert(node.innerHTML, '<video src="" controls=""></video>');
 
 node.innerHTML = '<div>The <strong>quick</strong> brown fox</div><div>Jumped over<br>The lazy\ndog</div>';
 assert(node.innerText, 'The quick brown fox\nJumped over\nThe lazy dog', 'innerText newlines');

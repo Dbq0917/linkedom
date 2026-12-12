@@ -104,7 +104,7 @@ head.firstChild.innerHTML = 'html`<p>ok</p>`;';
 assert(head.firstChild.innerHTML, 'html`<p>ok</p>`;', '<script>.innerHTML');
 {
   const { document } = parseHTML(
-    '<html><script src="./main.js" type="module" nonce="111" async defer crossorigin="anonymous" nomodule referrerpolicy="no-referrer"/></html>'
+    '<html><script src="./main.js" type="module" nonce="111" async defer crossorigin="anonymous" nomodule referrerpolicy="no-referrer"></script></html>'
   );
 
   const { firstElementChild: script } = document.documentElement;
@@ -120,7 +120,7 @@ assert(head.firstChild.innerHTML, 'html`<p>ok</p>`;', '<script>.innerHTML');
   assert(script.referrerPolicy, `no-referrer`, '<script>.referrerpolicy');
   assert(
     script.toString(),
-    `<script src="./main.js" type="module" nonce="111" async defer crossorigin="anonymous" nomodule referrerpolicy="no-referrer"></script>`
+    `<script src="./main.js" type="module" nonce="111" async="" defer="" crossorigin="anonymous" nomodule="" referrerpolicy="no-referrer"></script>`
   );
 
   script.nonce = '222';

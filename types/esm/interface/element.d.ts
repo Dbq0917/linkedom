@@ -40,8 +40,8 @@ export class Element extends ParentNode implements globalThis.Element {
     get textContent(): string;
     set innerHTML(html: string);
     get innerHTML(): string;
-    set outerHTML(html: string);
-    get outerHTML(): string;
+    set outerHTML(html: any);
+    get outerHTML(): any;
     get attributes(): any;
     focus(): void;
     getAttribute(name: any): any;
@@ -62,6 +62,7 @@ export class Element extends ParentNode implements globalThis.Element {
     insertAdjacentHTML(position: any, html: any): void;
     insertAdjacentText(position: any, text: any): void;
     cloneNode(deep?: boolean): any;
+    toString(): any;
     toJSON(): any[];
     getAttributeNS(_: any, name: any): any;
     getElementsByTagNameNS(_: any, name: any): NodeList;

@@ -1,19 +1,19 @@
 import * as HTMLParser2 from 'htmlparser2';
+import {parse as parseHTML, parseFragment} from 'parse5';
 
-import {ELEMENT_NODE, SVG_NAMESPACE} from './constants.js';
-import {CUSTOM_ELEMENTS, PREV, END, VALUE} from './symbols.js';
+import {ELEMENT_NODE} from './constants.js';
+import {CUSTOM_ELEMENTS, END, PREV, VALUE} from './symbols.js';
 import {keys} from './object.js';
 
+import {getTreeAdapter} from './parse5-adapter.js';
 import {knownBoundaries, knownSiblings} from './utils.js';
 import {attributeChangedCallback, connectedCallback} from '../interface/custom-element-registry.js';
 
 const {Parser} = HTMLParser2;
 
-// import {Mime} from './mime.js';
-// const VOID_SOURCE = Mime['text/html'].voidElements.source.slice(4, -2);
-// const VOID_ELEMENTS = new RegExp(`<(${VOID_SOURCE})([^>]*?)>`, 'gi');
-// const VOID_SANITIZER = (_, $1, $2) => `<${$1}${$2}${/\/$/.test($2) ? '' : ' /'}>`;
-// const voidSanitizer = html => html.replace(VOID_ELEMENTS, VOID_SANITIZER);
+const HTML_ROOT = /<html[\s/>]/i;
+const HEAD_OR_BODY = /<(?:head|body)[\s/>]/i;
+const DOCTYPE = /^\s*<!doctype\s+([^>]+)>/i;
 
 let notParsing = true;
 
@@ -36,16 +36,75 @@ const attribute = (element, end, attribute, value, active) => {
     attributeChangedCallback(element, attribute.name, null, value);
 };
 
-export const isNotParsing = () => notParsing;
+const flattenHTML = document => {
+  const {documentElement} = document;
+  if (!documentElement || documentElement.localName !== 'html')
+    return;
+  const containers = [];
+  let next = documentElement[END][PREV];
+  while (next && next !== documentElement) {
+    if (
+      next.nodeType === ELEMENT_NODE &&
+      (next.localName === 'head' || next.localName === 'body')
+    )
+      containers.unshift(next);
+    next = next[PREV];
+  }
+  if (!containers.length)
+    return;
+  const nodes = [];
+  for (const container of containers) {
+    for (const child of container.childNodes)
+      nodes.push(child);
+  }
+  for (const container of containers)
+    container.remove();
+  for (const node of nodes)
+    documentElement.appendChild(node);
+};
 
-export const parseFromString = (document, isHTML, markupLanguage) => {
-  const {active, registry} = document[CUSTOM_ELEMENTS];
+const extractDoctype = (document, markup) => {
+  const match = DOCTYPE.exec(markup);
+  if (match) {
+    document.doctype = match[1].trim();
+    return markup.slice(match[0].length);
+  }
+  return markup;
+};
+
+const moveChildren = (parent, fragment) => {
+  let child = fragment.firstChild;
+  while (child) {
+    const next = child.nextSibling;
+    parent.appendChild(child);
+    child = next;
+  }
+};
+
+const parseHTMLIntoDocument = (document, markupLanguage) => {
+  const adapter = getTreeAdapter(document);
+  if (HTML_ROOT.test(markupLanguage)) {
+    parseHTML(markupLanguage, {treeAdapter: adapter});
+    if (!HEAD_OR_BODY.test(markupLanguage))
+      flattenHTML(document);
+  }
+  else {
+    const markup = extractDoctype(document, markupLanguage);
+    const fragment = parseFragment(
+      document.createElement('body'),
+      markup,
+      {treeAdapter: adapter}
+    );
+    moveChildren(document, fragment);
+  }
+  return document;
+};
+
+const parseXMLIntoDocument = (document, markupLanguage) => {
+  const {active} = document[CUSTOM_ELEMENTS];
 
   let node = document;
-  let ownerSVGElement = null;
   let parsingCData = false;
-
-  notParsing = false;
 
   const content = new Parser({
     // <!DOCTYPE ...>
@@ -56,31 +115,7 @@ export const parseFromString = (document, isHTML, markupLanguage) => {
 
     // <tagName>
     onopentag(name, attributes) {
-      let create = true;
-      if (isHTML) {
-        if (ownerSVGElement) {
-          node = append(node, document.createElementNS(SVG_NAMESPACE, name), active);
-          node.ownerSVGElement = ownerSVGElement;
-          create = false;
-        }
-        else if (name === 'svg' || name === 'SVG') {
-          ownerSVGElement = document.createElementNS(SVG_NAMESPACE, name);
-          node = append(node, ownerSVGElement, active);
-          create = false;
-        }
-        else if (active) {
-          const ce = name.includes('-') ? name : (attributes.is || '');
-          if (ce && registry.has(ce)) {
-            const {Class} = registry.get(ce);
-            node = append(node, new Class, active);
-            delete attributes.is;
-            create = false;
-          }
-        }
-      }
-
-      if (create)
-        node = append(node, document.createElement(name), false);
+      node = append(node, document.createElement(name), false);
 
       let end = node[END];
       for (const name of keys(attributes))
@@ -103,20 +138,50 @@ export const parseFromString = (document, isHTML, markupLanguage) => {
 
     // </tagName>
     onclosetag() {
-      if (isHTML && node === ownerSVGElement)
-        ownerSVGElement = null;
       node = node.parentNode;
     }
   }, {
     lowerCaseAttributeNames: false,
     decodeEntities: true,
-    xmlMode: !isHTML
+    xmlMode: true
   });
 
   content.write(markupLanguage);
   content.end();
 
-  notParsing = true;
-
   return document;
+};
+
+export const isNotParsing = () => notParsing;
+
+export const parseFromString = (document, isHTML, markupLanguage) => {
+  notParsing = false;
+  try {
+    return isHTML ?
+      parseHTMLIntoDocument(document, markupLanguage) :
+      parseXMLIntoDocument(document, markupLanguage);
+  }
+  finally {
+    notParsing = true;
+  }
+};
+
+export const parseFragmentFromString = (context, markupLanguage) => {
+  const ownerDocument = context.ownerDocument || context;
+  const adapter = getTreeAdapter(ownerDocument);
+  const {host} = context;
+  const fragmentContext = context.nodeType === ELEMENT_NODE ?
+    context :
+    (host && host.localName !== 'html' ? host : ownerDocument.createElement('body'));
+  notParsing = false;
+  try {
+    return parseFragment(
+      fragmentContext,
+      markupLanguage,
+      {treeAdapter: adapter}
+    );
+  }
+  finally {
+    notParsing = true;
+  }
 };

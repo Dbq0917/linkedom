@@ -47,6 +47,10 @@ exports.IMAGE = IMAGE;
 const MIME = Symbol('mime');
 exports.MIME = MIME;
 
+// used by the HTML parser to store the document mode
+const MODE = Symbol('mode');
+exports.MODE = MODE;
+
 // used in Document to attach once MutationObserver
 const MUTATION_OBSERVER = Symbol('MutationObserver');
 exports.MUTATION_OBSERVER = MUTATION_OBSERVER;

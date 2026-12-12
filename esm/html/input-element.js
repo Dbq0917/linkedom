@@ -5,6 +5,8 @@ import {HTMLElement} from './element.js';
 
 const tagName = 'input';
 
+const indeterminate = new WeakSet;
+
 /**
  * @implements globalThis.HTMLInputElement
  */
@@ -19,6 +21,20 @@ class HTMLInputElement extends HTMLElement {
 
   get disabled() { return booleanAttribute.get(this, 'disabled'); }
   set disabled(value) { booleanAttribute.set(this, 'disabled', value); }
+
+  get checked() { return booleanAttribute.get(this, 'checked'); }
+  set checked(value) { booleanAttribute.set(this, 'checked', value); }
+
+  get defaultChecked() { return this.checked; }
+  set defaultChecked(value) { this.checked = value; }
+
+  get indeterminate() { return indeterminate.has(this); }
+  set indeterminate(value) {
+    if (value)
+      indeterminate.add(this);
+    else
+      indeterminate.delete(this);
+  }
 
   get name() { return this.getAttribute('name'); }
   set name(value) { this.setAttribute('name', value); }

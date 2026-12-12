@@ -33,6 +33,7 @@ import {
 import {elementAsJSON} from '../shared/jsdon.js';
 import {matches, prepareMatch} from '../shared/matches.js';
 import {shadowRoots} from '../shared/shadow-roots.js';
+import {serializeHTMLOuter} from '../shared/html-serializer.js';
 
 import {isConnected, parentElement, previousSibling, nextSibling} from '../shared/node.js';
 import {previousElementSibling, nextElementSibling} from '../mixin/non-document-type-child-node.js';
@@ -71,6 +72,14 @@ const create = (ownerDocument, element, localName)  => {
 
 const isVoid = ({localName, ownerDocument}) => {
   return ownerDocument[MIME].voidElements.test(localName);
+};
+
+const attributeName = (element, name) => {
+  name = String(name);
+  return (
+    ignoreCase(element) &&
+    element.namespaceURI === 'http://www.w3.org/1999/xhtml'
+  ) ? name.toLowerCase() : name;
 };
 
 // </utils>
@@ -228,6 +237,7 @@ export class Element extends ParentNode {
   focus() { this.dispatchEvent(new Event('focus')); }
 
   getAttribute(name) {
+    name = attributeName(this, name);
     if (name === 'class')
       return this.className;
     const attribute = this.getAttributeNode(name);
@@ -235,6 +245,7 @@ export class Element extends ParentNode {
   }
 
   getAttributeNode(name) {
+    name = attributeName(this, name);
     let next = this[NEXT];
     while (next.nodeType === ATTRIBUTE_NODE) {
       if (next.name === name)
@@ -258,6 +269,7 @@ export class Element extends ParentNode {
   hasAttributes() { return this[NEXT].nodeType === ATTRIBUTE_NODE; }
 
   removeAttribute(name) {
+    name = attributeName(this, name);
     if (name === 'class' && this[CLASS_LIST])
         this[CLASS_LIST].clear();
     let next = this[NEXT];
@@ -282,6 +294,7 @@ export class Element extends ParentNode {
   }
 
   setAttribute(name, value) {
+    name = attributeName(this, name);
     if (name === 'class')
       this.className = value;
     else {
@@ -385,7 +398,7 @@ export class Element extends ParentNode {
   }
 
   insertAdjacentHTML(position, html) {
-    this.insertAdjacentElement(position, htmlToFragment(this.ownerDocument, html));
+    this.insertAdjacentElement(position, htmlToFragment(this.ownerDocument, html, this));
   }
 
   insertAdjacentText(position, text) {
@@ -437,6 +450,8 @@ export class Element extends ParentNode {
 
   // <custom>
   toString() {
+    if (ignoreCase(this))
+      return serializeHTMLOuter(this);
     const out = [];
     const {[END]: end} = this;
     let next = {[NEXT]: this};

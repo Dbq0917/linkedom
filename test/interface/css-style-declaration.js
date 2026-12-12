@@ -21,7 +21,7 @@ node.getAttributeNode('style').value = 'color: red';
 assert(node.style.toString(), 'color:red', 'cssText indirect setter');
 let style = document.createAttribute('style');
 node.setAttributeNode(style);
-assert(node.toString(), '<div></div>', 'cssText cleanup');
+assert(node.toString(), '<div style=""></div>', 'cssText cleanup');
 node.style.backgroundColor = 'green';
 assert(node.toString(), '<div style="background-color:green"></div>', 'cssText indirect property');
 node.removeAttributeNode(style);
@@ -29,16 +29,16 @@ node.style.color = 'green';
 assert(node.toString(), '<div style="color:green"></div>', 'cssText indirect setter again');
 
 node.style.color = null;
-assert(node.toString(), '<div></div>', 'setter as null');
+assert(node.toString(), '<div style=""></div>', 'setter as null');
 node.id = '';
 node.className = '';
-assert(node.toString(), '<div></div>', 'setter as null');
+assert(node.toString(), '<div class="" id="" style=""></div>', 'setter as null');
 
 node.style.setProperty('background-color', 'purple');
-assert(node.toString(), '<div style="background-color:purple"></div>', 'setProperty');
+assert(node.toString(), '<div class="" id="" style="background-color:purple"></div>', 'setProperty');
 assert(node.style.getPropertyValue('background-color'), 'purple', 'getPropertyValue');
 node.style.removeProperty('background-color')
-assert(node.toString(), '<div></div>', 'removeProperty');
+assert(node.toString(), '<div class="" id="" style=""></div>', 'removeProperty');
 
 /** @type {HTMLDivElement} */
 const divWithStyle = document.createElement('div');

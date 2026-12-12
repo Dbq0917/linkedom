@@ -2,6 +2,8 @@
 const {TEXT_NODE} = require('../shared/constants.js');
 const {VALUE} = require('../shared/symbols.js');
 const {escape} = require('../shared/text-escaper.js');
+const {serializeHTMLOuter} = require('../shared/html-serializer.js');
+const {ignoreCase} = require('../shared/utils.js');
 
 const {CharacterData} = require('./character-data.js');
 
@@ -39,6 +41,10 @@ class Text extends CharacterData {
     return new Text(ownerDocument, data);
   }
 
-  toString() { return escape(this[VALUE]); }
+  toString() {
+    return ignoreCase(this) ?
+      serializeHTMLOuter(this) :
+      escape(this[VALUE]);
+  }
 }
 exports.Text = Text

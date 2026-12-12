@@ -124,7 +124,7 @@ export function ImageClass(ownerDocument: any): {
         readonly innerText: string;
         textContent: string;
         innerHTML: string;
-        outerHTML: string;
+        outerHTML: any;
         readonly attributes: any;
         focus(): void;
         getAttribute(name: any): any;
@@ -145,7 +145,7 @@ export function ImageClass(ownerDocument: any): {
         insertAdjacentHTML(position: any, html: any): void;
         insertAdjacentText(position: any, text: any): void;
         cloneNode(deep?: boolean): any;
-        toString(): string;
+        toString(): any;
         toJSON(): any[];
         getAttributeNS(_: any, name: any): any;
         getElementsByTagNameNS(_: any, name: any): import("./node-list.js").NodeList;
